@@ -104,48 +104,30 @@ final class NoxManagerProStore: ObservableObject {
 
     @Published var selectedTab: NoxAppTab = .features
     @Published var subRoute: NoxSubRoute = .none
-    @Published var featureQuery: String = ""
     @Published var autoBackupBeforePatch: Bool = true
     @Published var reclaimedGb: Double = 0.0
     @Published var toastMessage: String? = nil
-
     @Published var draftBundleId: String = "com.garena.ffvn"
     @Published var draftDestPath: String = "/var/mobile/Containers/Data/Application/FreeFire/Documents/"
 
     init() {
         let r1 = UUID()
-        let r2 = UUID()
-        let r3 = UUID()
-
         self.repoSources = [
-            NoxRepoSource(id: r1, name: "NOX Official Repo", url: "https://noxking.scaninfo.vn/repo/", defaultDest: "/var/mobile/Containers/Data/Application/FreeFire/Documents/", enabled: true, packagesCount: 3, lastSync: "Vừa cập nhật"),
-            NoxRepoSource(id: r2, name: "BuiThaiHien Gold Archive", url: "https://github.com/buithaihien/nox-gold-repo", defaultDest: "/var/mobile/NOX_KING/Modules/", enabled: true, packagesCount: 2, lastSync: "Hôm nay · 16:45"),
-            NoxRepoSource(id: r3, name: "Sandbox Tweaks & Plist", url: "https://repo.noxmanager.vn/sandbox-v27", defaultDest: "/var/mobile/Containers/Data/Application/TikTok/Documents/", enabled: true, packagesCount: 2, lastSync: "Hôm qua · 22:10")
+            NoxRepoSource(id: r1, name: "NOX Official Repo", url: "https://noxking.scaninfo.vn/repo/", defaultDest: "/var/mobile/Containers/Data/Application/FreeFire/Documents/", enabled: true, packagesCount: 1, lastSync: "Vừa cập nhật")
         ]
-
         self.marketPackages = [
-            NoxMarketPackage(id: UUID(), sourceId: r1, sourceName: "NOX Official Repo", name: "AimAssist_v2.7.noxking", version: "v2.7.0", sizeLabel: "54 KB", bundleId: "com.garena.ffvn", destPath: "/var/mobile/Containers/Data/Application/FreeFire/Documents/", summary: "Tối ưu cấu hình tâm ngắm & workspace 6 thư mục cho Free Fire."),
-            NoxMarketPackage(id: UUID(), sourceId: r1, sourceName: "NOX Official Repo", name: "SmoothCamera_FFVN.noxking", version: "v2.4.2", sizeLabel: "38 KB", bundleId: "com.garena.ffvn", destPath: "/var/mobile/Containers/Data/Application/FreeFire/Documents/", summary: "Cân bằng khung hình và độ mượt chuyển góc nhìn."),
-            NoxMarketPackage(id: UUID(), sourceId: r2, sourceName: "BuiThaiHien Gold Archive", name: "ObsidianGold_Preset.noxking", version: "v2.7.1", sizeLabel: "72 KB", bundleId: "com.garena.ffvn", destPath: "/var/mobile/NOX_KING/Modules/", summary: "Gói cấu hình chuẩn do Bui Thai Hien phát hành."),
-            NoxMarketPackage(id: UUID(), sourceId: r3, sourceName: "Sandbox Tweaks & Plist", name: "TikTok_CacheGuard.noxking", version: "v1.2.5", sizeLabel: "22 KB", bundleId: "com.zhiliaoapp.musically", destPath: "/var/mobile/Containers/Data/Application/TikTok/Documents/", summary: "Giới hạn bộ nhớ đệm video tạm trên TikTok.")
+            NoxMarketPackage(id: UUID(), sourceId: r1, sourceName: "NOX Official Repo", name: "ObsidianGold_Preset.noxking", version: "v2.7.0", sizeLabel: "54 KB", bundleId: "com.garena.ffvn", destPath: "/var/mobile/Containers/Data/Application/FreeFire/Documents/", summary: "Gói cấu hình chuẩn NOX MANAGER PRO.")
         ]
-
         self.installedApps = [
             NoxInstalledApp(id: UUID(), name: "Free Fire", bundleId: "com.garena.ffvn", destPath: "/var/mobile/Containers/Data/Application/FreeFire/Documents/", filesCount: 1, foldersCount: 6),
-            NoxInstalledApp(id: UUID(), name: "1.1.1.1", bundleId: "com.cloudflare.1dot1dot1dot1", destPath: "/var/mobile/Containers/Data/Application/1dot1dot1dot1/Documents/", filesCount: 2, foldersCount: 3),
-            NoxInstalledApp(id: UUID(), name: "TikTok", bundleId: "com.zhiliaoapp.musically", destPath: "/var/mobile/Containers/Data/Application/TikTok/Documents/", filesCount: 4, foldersCount: 7),
-            NoxInstalledApp(id: UUID(), name: "Safari", bundleId: "com.apple.mobilesafari", destPath: "/var/mobile/Containers/Data/Application/MobileSafari/Library/Caches/", filesCount: 3, foldersCount: 5)
+            NoxInstalledApp(id: UUID(), name: "TikTok", bundleId: "com.zhiliaoapp.musically", destPath: "/var/mobile/Containers/Data/Application/TikTok/Documents/", filesCount: 2, foldersCount: 4)
         ]
-
         self.backups = [
             NoxBackupSnapshot(id: UUID(), title: "Snapshot_Clean_v2.7.tar", detail: "Bản gốc trước khi áp dụng Patch · 42 MB", timestamp: "Hôm nay · 16:10")
         ]
-
         self.cleanupItems = [
             NoxCleanupAppItem(id: UUID(), appName: "Free Fire", bundleId: "com.garena.ffvn", cachePath: "/Containers/Data/Application/ffvn/Library/Caches/UnityShaderCache", sizeMb: 1180, selected: false, cleaned: false),
-            NoxCleanupAppItem(id: UUID(), appName: "TikTok", bundleId: "com.zhiliaoapp.musically", cachePath: "/Containers/Data/Application/musically/Library/Caches/FeedVideo", sizeMb: 1640, selected: false, cleaned: false),
-            NoxCleanupAppItem(id: UUID(), appName: "YouTube", bundleId: "com.google.ios.youtube", cachePath: "/Containers/Data/Application/youtube/Library/Caches/ExoPlayer", sizeMb: 620, selected: false, cleaned: false),
-            NoxCleanupAppItem(id: UUID(), appName: "Zalo", bundleId: "com.zing.zalo", cachePath: "/Containers/Data/Application/zalo/Library/Caches/Thumbnails", sizeMb: 310, selected: false, cleaned: false)
+            NoxCleanupAppItem(id: UUID(), appName: "TikTok", bundleId: "com.zhiliaoapp.musically", cachePath: "/Containers/Data/Application/musically/Library/Caches/FeedVideo", sizeMb: 1640, selected: false, cleaned: false)
         ]
     }
 
@@ -164,14 +146,12 @@ final class NoxManagerProStore: ObservableObject {
         }
         let base = trimmed.replacingOccurrences(of: #"\.(nox|5013|dylib|plist|cfg|noxking)$"#, with: "", options: .regularExpression)
         let finalName = "\(base).noxking"
-        let cleanBundle = bundleId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "com.example.app" : bundleId.trimmingCharacters(in: .whitespacesAndNewlines)
-        let cleanDest = destPath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "/var/mobile/Containers/Data/Application/FreeFire/Documents/" : destPath.trimmingCharacters(in: .whitespacesAndNewlines)
         patches.insert(
             NoxPatchItem(
                 id: UUID(),
                 name: finalName,
-                bundleId: cleanBundle,
-                destPath: cleanDest,
+                bundleId: bundleId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "com.example.app" : bundleId.trimmingCharacters(in: .whitespacesAndNewlines),
+                destPath: destPath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "/var/mobile/Containers/Data/Application/FreeFire/Documents/" : destPath.trimmingCharacters(in: .whitespacesAndNewlines),
                 authorNote: author.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Patch do người dùng tạo" : "Tác giả: \(author.trimmingCharacters(in: .whitespacesAndNewlines))",
                 sizeLabel: "46 KB",
                 workspaceItems: 6,
@@ -211,22 +191,14 @@ final class NoxManagerProStore: ObservableObject {
         let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanUrl = url.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanName.isEmpty, !cleanUrl.isEmpty else { notify("Vui lòng nhập Tên nguồn và URL."); return }
-        let cleanDest = defaultDest.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "/var/mobile/NOX_KING/Modules/" : defaultDest.trimmingCharacters(in: .whitespacesAndNewlines)
         let repoId = UUID()
-        repoSources.insert(NoxRepoSource(id: repoId, name: cleanName, url: cleanUrl, defaultDest: cleanDest, enabled: true, packagesCount: 1, lastSync: "Vừa thêm"), at: 0)
-        marketPackages.insert(NoxMarketPackage(id: UUID(), sourceId: repoId, sourceName: cleanName, name: "\(cleanName.replacingOccurrences(of: " ", with: "_"))_Pack.noxking", version: "v1.0.0", sizeLabel: "48 KB", bundleId: draftBundleId, destPath: cleanDest, summary: "Gói từ \(cleanUrl)"), at: 0)
+        repoSources.insert(NoxRepoSource(id: repoId, name: cleanName, url: cleanUrl, defaultDest: defaultDest.isEmpty ? "/var/mobile/NOX_KING/Modules/" : defaultDest, enabled: true, packagesCount: 1, lastSync: "Vừa thêm"), at: 0)
         notify("Đã thêm nguồn \(cleanName)")
     }
 
     func installMarketPackage(_ pkg: NoxMarketPackage) {
-        if let idx = patches.firstIndex(where: { $0.name == pkg.name }) {
-            patches[idx].destPath = pkg.destPath
-            patches[idx].bundleId = pkg.bundleId
-            notify("Đã cập nhật \(pkg.name)")
-        } else {
-            patches.insert(NoxPatchItem(id: UUID(), name: pkg.name, bundleId: pkg.bundleId, destPath: pkg.destPath, authorNote: "\(pkg.sourceName) · \(pkg.version)", sizeLabel: pkg.sizeLabel, workspaceItems: 6, fileCount: 1, folderCount: 6, privacyLabel: "Công khai", hasPassword: false, enabled: false), at: 0)
-            notify("Đã cài \(pkg.name)")
-        }
+        patches.insert(NoxPatchItem(id: UUID(), name: pkg.name, bundleId: pkg.bundleId, destPath: pkg.destPath, authorNote: "\(pkg.sourceName) · \(pkg.version)", sizeLabel: pkg.sizeLabel, workspaceItems: 6, fileCount: 1, folderCount: 6, privacyLabel: "Công khai", hasPassword: false, enabled: false), at: 0)
+        notify("Đã cài \(pkg.name)")
     }
 
     func cleanSelectedApps() {
@@ -531,8 +503,7 @@ struct NoxRepoMarketView: View {
             Spacer()
             Button("Nguồn gói") { store.subRoute = .repoSources }.font(.caption.weight(.bold)).foregroundStyle(NoxGoldPalette.gold24k)
         }
-        ForEach(store.marketPackages.filter { pkg in store.repoSources.first(where: { $0.id == pkg.sourceId })?.enabled == true }) { pkg in
-            let installed = store.patches.contains(where: { $0.name == pkg.name })
+        ForEach(store.marketPackages) { pkg in
             NoxGoldCard {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
@@ -540,10 +511,9 @@ struct NoxRepoMarketView: View {
                         Text("\(pkg.sourceName) · \(pkg.version)").font(.caption2).foregroundStyle(NoxGoldPalette.goldMuted)
                     }
                     Spacer()
-                    Button(installed ? "Đã cài" : "Cài gói") { store.installMarketPackage(pkg) }
+                    Button("Cài gói") { store.installMarketPackage(pkg) }
                         .font(.caption2.weight(.black)).padding(.horizontal, 12).padding(.vertical, 6)
-                        .background(installed ? NoxGoldPalette.deepSurface : NoxGoldPalette.gold24k, in: Capsule())
-                        .foregroundStyle(installed ? NoxGoldPalette.gold24k : .black)
+                        .background(NoxGoldPalette.gold24k, in: Capsule()).foregroundStyle(.black)
                 }.padding(14)
             }
         }
@@ -574,18 +544,6 @@ struct NoxRepoSourcesView: View {
                 Button("+ Thêm nguồn") { store.addRepoSource(name: name, url: url, defaultDest: dest); name = ""; url = "" }
                     .font(.caption.weight(.black)).foregroundStyle(.black).frame(maxWidth: .infinity).padding(10).background(NoxGoldPalette.gold24k, in: RoundedRectangle(cornerRadius: 12))
             }.padding(14)
-        }
-        ForEach($store.repoSources) { $repo in
-            NoxGoldCard {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(repo.name).font(.subheadline.weight(.bold)).foregroundStyle(.white)
-                        Text(repo.url).font(.caption2.monospaced()).foregroundStyle(NoxGoldPalette.gold24k).lineLimit(1)
-                    }
-                    Spacer()
-                    Toggle("", isOn: $repo.enabled).labelsHidden().tint(NoxGoldPalette.gold24k)
-                }.padding(14)
-            }
         }
     }
 }
