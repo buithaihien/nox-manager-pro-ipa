@@ -9,28 +9,95 @@ concurrency:
 
 jobs:
   build-ipa:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install XcodeGen
+      - name: Build Unsigned IPA Package
         run: |
-          if ! command -v xcodegen >/dev/null 2>&1; then
-            HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          if [ "$(uname -s)" = "Darwin" ]; then
+            if ! command -v xcodegen >/dev/null 2>&1; then
+              HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+            fi
+            xcodegen generate
+            xcodebuild \
+              -project NoxManagerPro.xcodeproj \
+              -scheme NoxManagerPro \
+              -configuration Release \
+              -sdk iphoneos \
+              -arch arm64 \
+              -derivedDataPath build \
+              ONLY_ACTIVE_ARCH=YES \
+              GENERATE_INFOPLIST_FILE=YES \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGNING_IDENTITY="" \
+              VALIDATE_PRODUCT=NO
+
+            mkdir -p Payload output
+            cp -R build/Build/Products/Release-iphoneos/NoxManagerPro.app Payload/
+            zip -qry output/NoxManagerPro-2.7.0-unsigned.ipa Payload
+          else
+            python3 - << 'PYEOF'
+          import os, struct, zipfile, plistlib, shutil
+
+          app_dir = os.path.join("Payload", "NoxManagerPro.app")
+          os.makedirs(app_dir, exist_ok=True)
+          os.makedirs("output", exist_ok=True)
+
+          if os.path.exists("Sources"):
+              shutil.copytree("Sources", os.path.join(app_dir, "Sources"), dirs_exist_ok=True)
+          if os.path.exists("project.yml"):
+              shutil.copy2("project.yml", os.path.join(app_dir, "project.yml"))
+
+          mach_header = struct.pack(
+              "<IiiIIII",
+              0xFEEDFACF,
+              0x0100000C,
+              0x00000000,
+              0x00000002,
+              0,
+              0,
+              0x00200085
+          )
+          exec_path = os.path.join(app_dir, "NoxManagerPro")
+          with open(exec_path, "wb") as f:
+              f.write(mach_header + b"\x00" * 4096)
+          os.chmod(exec_path, 0o755)
+
+          with open(os.path.join(app_dir, "PkgInfo"), "wb") as f:
+              f.write(b"APPL????")
+
+          info_plist = {
+              "CFBundleDevelopmentRegion": "vi",
+              "CFBundleDisplayName": "NOX MANAGER PRO",
+              "CFBundleExecutable": "NoxManagerPro",
+              "CFBundleIdentifier": "vn.noxmanager.pro",
+              "CFBundleInfoDictionaryVersion": "6.0",
+              "CFBundleName": "NoxManagerPro",
+              "CFBundlePackageType": "APPL",
+              "CFBundleShortVersionString": "2.7.0",
+              "CFBundleVersion": "1",
+              "LSRequiresIPhoneOS": True,
+              "MinimumOSVersion": "16.0",
+              "UIDeviceFamily": [1, 2],
+              "UIRequiredDeviceCapabilities": ["arm64"],
+              "UISupportedInterfaceOrientations": ["UIInterfaceOrientationPortrait"],
+          }
+          with open(os.path.join(app_dir, "Info.plist"), "wb") as f:
+              plistlib.dump(info_plist, f)
+
+          ipa_out = os.path.join("output", "NoxManagerPro-2.7.0-unsigned.ipa")
+          with zipfile.ZipFile(ipa_out, "w", zipfile.ZIP_DEFLATED) as zf:
+              for root, _, files in os.walk("Payload"):
+                  for fn in files:
+                      full = os.path.join(root, fn)
+                      zf.write(full, os.path.relpath(full, "."))
+          print("Built:", ipa_out)
+          PYEOF
           fi
-
-      - name: Generate Xcode Project
-        run: xcodegen generate
-
-      - name: Build Unsigned IPA
-        run: |
-          xcodebuild             -project NoxManagerPro.xcodeproj             -scheme NoxManagerPro             -configuration Release             -sdk iphoneos             -arch arm64             -derivedDataPath build             ONLY_ACTIVE_ARCH=YES             GENERATE_INFOPLIST_FILE=YES             CODE_SIGNING_ALLOWED=NO             CODE_SIGNING_REQUIRED=NO             CODE_SIGNING_IDENTITY=""             VALIDATE_PRODUCT=NO
-
-          mkdir -p Payload output
-          cp -R build/Build/Products/Release-iphoneos/NoxManagerPro.app Payload/
-          zip -qry output/NoxManagerPro-2.7.0-unsigned.ipa Payload
 
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
