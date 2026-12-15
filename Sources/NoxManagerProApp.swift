@@ -185,7 +185,7 @@ final class NoxManagerProStore: ObservableObject {
             return
         }
         let base = trimmedName.replacingOccurrences(of: #"\.(nox|5013|dylib|plist|cfg|noxking)$"#, with: "", options: .regularExpression)
-        let finalName = "\(base).noxking"
+        let finalName = "(base).noxking"
         let cleanBundle = bundleId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "com.example.app" : bundleId.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanDest = destPath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "/var/mobile/Containers/Data/Application/FreeFire/Documents/" : destPath.trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -195,7 +195,7 @@ final class NoxManagerProStore: ObservableObject {
                 name: finalName,
                 bundleId: cleanBundle,
                 destPath: cleanDest,
-                authorNote: author.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Patch do người dùng tạo" : "Tác giả: \(author)",
+                authorNote: author.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Patch do người dùng tạo" : "Tác giả: (author)",
                 sizeLabel: "46 KB",
                 workspaceItems: 6,
                 fileCount: 1,
@@ -206,7 +206,7 @@ final class NoxManagerProStore: ObservableObject {
             ),
             at: 0
         )
-        notify("Đã tạo patch \(finalName) cho \(cleanBundle).")
+        notify("Đã tạo patch (finalName) cho (cleanBundle).")
     }
 
     func importFile(url: URL) {
@@ -214,9 +214,9 @@ final class NoxManagerProStore: ObservableObject {
         defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
         let fileSizeBytes = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 48_000
         let kb = max(4, fileSizeBytes / 1024)
-        let sizeStr = kb >= 1024 ? String(format: "%.2f MB", Double(kb) / 1024.0) : "\(kb) KB"
+        let sizeStr = kb >= 1024 ? String(format: "%.2f MB", Double(kb) / 1024.0) : "(kb) KB"
         let base = url.deletingPathExtension().lastPathComponent
-        let finalName = "\(base).noxking"
+        let finalName = "(base).noxking"
 
         patches.insert(
             NoxPatchItem(
@@ -224,7 +224,7 @@ final class NoxManagerProStore: ObservableObject {
                 name: finalName,
                 bundleId: draftBundleId,
                 destPath: draftDestPath,
-                authorNote: "Nhập từ tệp · \(sizeStr)",
+                authorNote: "Nhập từ tệp · (sizeStr)",
                 sizeLabel: sizeStr,
                 workspaceItems: 6,
                 fileCount: 1,
@@ -235,19 +235,19 @@ final class NoxManagerProStore: ObservableObject {
             ),
             at: 0
         )
-        notify("Đã nhập \(finalName) (\(sizeStr)).")
+        notify("Đã nhập (finalName) ((sizeStr)).")
     }
 
     func togglePatch(id: UUID) {
         guard let idx = patches.firstIndex(where: { $0.id == id }) else { return }
         if autoBackupBeforePatch && !patches[idx].enabled {
             backups.insert(
-                NoxBackupSnapshot(id: UUID(), title: "AutoBackup_\(patches[idx].name).tar", detail: "Sao lưu tự động trước khi áp dụng · \(patches[idx].bundleId)", timestamp: "Vừa xong"),
+                NoxBackupSnapshot(id: UUID(), title: "AutoBackup_(patches[idx].name).tar", detail: "Sao lưu tự động trước khi áp dụng · (patches[idx].bundleId)", timestamp: "Vừa xong"),
                 at: 0
             )
         }
         patches[idx].enabled.toggle()
-        notify("\(patches[idx].enabled ? "Đã áp dụng" : "Đã tắt") patch: \(patches[idx].name)")
+        notify("(patches[idx].enabled ? "Đã áp dụng" : "Đã tắt") patch: (patches[idx].name)")
     }
 
     func updatePatchDest(id: UUID, newDest: String) {
@@ -255,7 +255,7 @@ final class NoxManagerProStore: ObservableObject {
         let clean = newDest.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
         patches[idx].destPath = clean
-        notify("Đã cập nhật đích: \(clean)")
+        notify("Đã cập nhật đích: (clean)")
     }
 
     func deletePatch(id: UUID) {
@@ -264,7 +264,7 @@ final class NoxManagerProStore: ObservableObject {
         if case .patchDetail(let detailId) = subRoute, detailId == id {
             subRoute = .patchList
         }
-        notify("Đã xoá patch: \(removed.name)")
+        notify("Đã xoá patch: (removed.name)")
     }
 
     func addRepoSource(name: String, url: String, defaultDest: String) {
@@ -277,8 +277,8 @@ final class NoxManagerProStore: ObservableObject {
         let cleanDest = defaultDest.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "/var/mobile/NOX_KING/Modules/" : defaultDest.trimmingCharacters(in: .whitespacesAndNewlines)
         let repoId = UUID()
         repoSources.insert(NoxRepoSource(id: repoId, name: cleanName, url: cleanUrl, defaultDest: cleanDest, enabled: true, packagesCount: 1, lastSync: "Vừa thêm"), at: 0)
-        marketPackages.insert(NoxMarketPackage(id: UUID(), sourceId: repoId, sourceName: cleanName, name: "\(cleanName.replacingOccurrences(of: " ", with: "_"))_Pack.noxking", version: "v1.0.0", sizeLabel: "48 KB", bundleId: draftBundleId, destPath: cleanDest, summary: "Gói đồng bộ từ \(cleanUrl)"), at: 0)
-        notify("Đã thêm nguồn \(cleanName).")
+        marketPackages.insert(NoxMarketPackage(id: UUID(), sourceId: repoId, sourceName: cleanName, name: "(cleanName.replacingOccurrences(of: " ", with: "_"))_Pack.noxking", version: "v1.0.0", sizeLabel: "48 KB", bundleId: draftBundleId, destPath: cleanDest, summary: "Gói đồng bộ từ (cleanUrl)"), at: 0)
+        notify("Đã thêm nguồn (cleanName).")
     }
 
     func installMarketPackage(_ pkg: NoxMarketPackage) {
@@ -286,11 +286,11 @@ final class NoxManagerProStore: ObservableObject {
             patches[idx].destPath = pkg.destPath
             patches[idx].bundleId = pkg.bundleId
             patches[idx].sizeLabel = pkg.sizeLabel
-            patches[idx].authorNote = "\(pkg.sourceName) · \(pkg.version)"
-            notify("Đã cập nhật \(pkg.name) vào Dự án bản vá.")
+            patches[idx].authorNote = "(pkg.sourceName) · (pkg.version)"
+            notify("Đã cập nhật (pkg.name) vào Dự án bản vá.")
         } else {
-            patches.insert(NoxPatchItem(id: UUID(), name: pkg.name, bundleId: pkg.bundleId, destPath: pkg.destPath, authorNote: "\(pkg.sourceName) · \(pkg.version)", sizeLabel: pkg.sizeLabel, workspaceItems: 6, fileCount: 1, folderCount: 6, privacyLabel: "Công khai", hasPassword: false, enabled: false), at: 0)
-            notify("Đã cài \(pkg.name) vào Dự án bản vá.")
+            patches.insert(NoxPatchItem(id: UUID(), name: pkg.name, bundleId: pkg.bundleId, destPath: pkg.destPath, authorNote: "(pkg.sourceName) · (pkg.version)", sizeLabel: pkg.sizeLabel, workspaceItems: 6, fileCount: 1, folderCount: 6, privacyLabel: "Công khai", hasPassword: false, enabled: false), at: 0)
+            notify("Đã cài (pkg.name) vào Dự án bản vá.")
         }
     }
 
@@ -410,7 +410,7 @@ struct NoxBottomDock: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(NoxAppTab.allCases, id: \.self) { tab in
+            ForEach(NoxAppTab.allCases, id: .self) { tab in
                 let isSelected = (store.subRoute == .none && store.selectedTab == tab)
                 Button {
                     store.subRoute = .none
@@ -480,7 +480,7 @@ struct NoxFeaturesHomeView: View {
                 HStack {
                     Text("STORAGE").font(.system(size: 10, weight: .bold)).foregroundStyle(NoxGoldPalette.goldMuted)
                     Spacer()
-                    Text("\(store.activePatchCount) patch active").font(.caption2.monospaced().weight(.bold)).foregroundStyle(NoxGoldPalette.gold24k)
+                    Text("(store.activePatchCount) patch active").font(.caption2.monospaced().weight(.bold)).foregroundStyle(NoxGoldPalette.gold24k)
                 }
                 Text(String(format: "%.1f GB of 512 GB Used", store.usedStorageGb)).font(.headline.weight(.black)).foregroundStyle(.white)
                 ProgressView(value: min(1.0, store.usedStorageGb / 512.0)).tint(NoxGoldPalette.gold24k)
@@ -611,7 +611,7 @@ struct NoxPatchListView: View {
                             Button { store.subRoute = .patchDetail(item.id) } label: {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(item.name).font(.subheadline.weight(.bold)).foregroundStyle(.white)
-                                    Text("Patch · .NOXKING · \(item.workspaceItems) mục trong workspace").font(.caption2).foregroundStyle(NoxGoldPalette.gold24k)
+                                    Text("Patch · .NOXKING · (item.workspaceItems) mục trong workspace").font(.caption2).foregroundStyle(NoxGoldPalette.gold24k)
                                 }
                             }
                             .buttonStyle(.plain)
@@ -622,7 +622,7 @@ struct NoxPatchListView: View {
                                 .foregroundStyle(item.enabled ? .black : NoxGoldPalette.textMuted)
                         }
                         HStack {
-                            Text("Đích: \(item.destPath)").font(.system(size: 10, design: .monospaced)).foregroundStyle(NoxGoldPalette.goldMuted).lineLimit(1)
+                            Text("Đích: (item.destPath)").font(.system(size: 10, design: .monospaced)).foregroundStyle(NoxGoldPalette.goldMuted).lineLimit(1)
                             Spacer()
                             Button("Xoá", role: .destructive) { store.deletePatch(id: item.id) }.font(.caption2.weight(.bold))
                         }
@@ -653,15 +653,15 @@ struct NoxPatchDetailView: View {
             NoxGoldCard {
                 VStack(spacing: 8) {
                     row("Quyền riêng tư", item.privacyLabel)
-                    row("Tệp", "\(item.fileCount)")
-                    row("Thư mục", "\(item.folderCount)")
+                    row("Tệp", "(item.fileCount)")
+                    row("Thư mục", "(item.folderCount)")
                     row("Dung lượng patch", item.sizeLabel)
                 }
                 .padding(14)
             }
             NoxGoldCard {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Workspace · \(item.bundleId)").font(.caption.monospaced().weight(.bold)).foregroundStyle(.white)
+                    Text("Workspace · (item.bundleId)").font(.caption.monospaced().weight(.bold)).foregroundStyle(.white)
                     TextField("Đường dẫn đích", text: $editedDest).textFieldStyle(.plain).font(.caption.monospaced()).foregroundStyle(NoxGoldPalette.gold24k).padding(10).background(NoxGoldPalette.deepSurface, in: RoundedRectangle(cornerRadius: 10)).onAppear { editedDest = item.destPath }
                     Button("Lưu đường dẫn đích") { store.updatePatchDest(id: item.id, newDest: editedDest) }.font(.caption.weight(.bold)).foregroundStyle(NoxGoldPalette.gold24k)
                 }
@@ -672,7 +672,7 @@ struct NoxPatchDetailView: View {
                     Button(item.enabled ? "✓ Đang áp dụng patch (Nhấn để tắt)" : "✓ Áp dụng patch") { store.togglePatch(id: item.id) }
                         .font(.subheadline.weight(.black)).foregroundStyle(NoxGoldPalette.gold24k).frame(maxWidth: .infinity, alignment: .leading)
                     Divider()
-                    Button("↥ Xuất .noxking") { store.notify("Đã xuất gói \(item.name).") }
+                    Button("↥ Xuất .noxking") { store.notify("Đã xuất gói (item.name).") }
                         .font(.subheadline.weight(.bold)).foregroundStyle(.white).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(14)
@@ -710,7 +710,7 @@ struct NoxRepoMarketView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(pkg.name).font(.subheadline.weight(.bold)).foregroundStyle(.white)
-                            Text("\(pkg.sourceName) · \(pkg.version) · \(pkg.sizeLabel)").font(.caption2.monospaced()).foregroundStyle(NoxGoldPalette.goldMuted)
+                            Text("(pkg.sourceName) · (pkg.version) · (pkg.sizeLabel)").font(.caption2.monospaced()).foregroundStyle(NoxGoldPalette.goldMuted)
                         }
                         Spacer()
                         Button(installed ? "Đã cài" : "Cài gói") { store.installMarketPackage(pkg) }
@@ -719,7 +719,7 @@ struct NoxRepoMarketView: View {
                             .foregroundStyle(installed ? NoxGoldPalette.gold24k : .black)
                     }
                     Text(pkg.summary).font(.caption2).foregroundStyle(NoxGoldPalette.textMuted)
-                    Text("Đích: \(pkg.destPath)").font(.system(size: 10, design: .monospaced)).foregroundStyle(NoxGoldPalette.gold24k).lineLimit(1)
+                    Text("Đích: (pkg.destPath)").font(.system(size: 10, design: .monospaced)).foregroundStyle(NoxGoldPalette.gold24k).lineLimit(1)
                 }
                 .padding(14)
             }
@@ -769,7 +769,7 @@ struct NoxRepoSourcesView: View {
                         Spacer()
                         Toggle("", isOn: $repo.enabled).labelsHidden().tint(NoxGoldPalette.gold24k)
                     }
-                    Text("Đích: \(repo.defaultDest)").font(.system(size: 10, design: .monospaced)).foregroundStyle(NoxGoldPalette.goldMuted).lineLimit(1)
+                    Text("Đích: (repo.defaultDest)").font(.system(size: 10, design: .monospaced)).foregroundStyle(NoxGoldPalette.goldMuted).lineLimit(1)
                 }
                 .padding(14)
             }
@@ -848,7 +848,7 @@ struct NoxCleanupView: View {
                     if item.cleaned {
                         Text("Sạch").font(.caption.monospaced().weight(.bold)).foregroundStyle(.green)
                     } else {
-                        Button(item.sizeMb >= 1000 ? String(format: "%.2f GB", Double(item.sizeMb) / 1024.0) : "\(item.sizeMb) MB") {
+                        Button(item.sizeMb >= 1000 ? String(format: "%.2f GB", Double(item.sizeMb) / 1024.0) : "(item.sizeMb) MB") {
                             store.cleanSingleApp(id: item.id)
                         }
                         .font(.caption2.monospaced().weight(.bold)).foregroundStyle(NoxGoldPalette.gold24k)
@@ -872,7 +872,7 @@ struct NoxBackupsView: View {
                 }
                 Spacer()
                 Button("+ Tạo bản lưu") {
-                    store.backups.insert(NoxBackupSnapshot(id: UUID(), title: "NOX_Snapshot.tar", detail: "Sao lưu thủ công · \(store.patches.count) patch", timestamp: "Vừa xong"), at: 0)
+                    store.backups.insert(NoxBackupSnapshot(id: UUID(), title: "NOX_Snapshot.tar", detail: "Sao lưu thủ công · (store.patches.count) patch", timestamp: "Vừa xong"), at: 0)
                     store.notify("Đã tạo bản sao lưu mới.")
                 }
                 .font(.caption2.weight(.black)).foregroundStyle(.black).padding(.horizontal, 12).padding(.vertical, 8).background(NoxGoldPalette.gold24k, in: Capsule())
@@ -889,7 +889,7 @@ struct NoxBackupsView: View {
                         Text(b.timestamp).font(.system(size: 10, design: .monospaced)).foregroundStyle(NoxGoldPalette.goldMuted)
                     }
                     Spacer()
-                    Button("Khôi phục") { store.notify("Đã khôi phục \(b.title)") }
+                    Button("Khôi phục") { store.notify("Đã khôi phục (b.title)") }
                         .font(.caption2.monospaced().weight(.bold)).foregroundStyle(NoxGoldPalette.gold24k)
                 }
                 .padding(14)
