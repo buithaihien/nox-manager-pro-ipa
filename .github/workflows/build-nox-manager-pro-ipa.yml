@@ -1,8 +1,6 @@
 name: Build NOX MANAGER PRO IPA
 
 on:
-  push:
-    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
@@ -17,35 +15,17 @@ jobs:
           if ! command -v xcodegen >/dev/null 2>&1; then
             brew install xcodegen
           fi
-          xcodegen --version
 
       - name: Generate Xcode Project
         run: xcodegen generate
 
-      - name: Build Unsigned iOS App
+      - name: Build Unsigned IPA
         run: |
-          xcodebuild \
-            -project NoxManagerPro.xcodeproj \
-            -scheme NoxManagerPro \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+          xcodebuild             -project NoxManagerPro.xcodeproj             -scheme NoxManagerPro             -configuration Release             -sdk iphoneos             -derivedDataPath build             CODE_SIGNING_ALLOWED=NO             CODE_SIGNING_REQUIRED=NO             CODE_SIGNING_IDENTITY=""
 
-      - name: Package IPA
-        run: |
-          APP_PATH="build/Build/Products/Release-iphoneos/NoxManagerPro.app"
-          if [ ! -d "$APP_PATH" ]; then
-            echo "Không tìm thấy NoxManagerPro.app tại $APP_PATH"
-            find build -maxdepth 5 -name "*.app" || true
-            exit 1
-          fi
           mkdir -p Payload output
-          cp -R "$APP_PATH" Payload/
+          cp -R build/Build/Products/Release-iphoneos/NoxManagerPro.app Payload/
           zip -qry output/NoxManagerPro-2.7.0-unsigned.ipa Payload
-          ls -lh output/NoxManagerPro-2.7.0-unsigned.ipa
 
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
